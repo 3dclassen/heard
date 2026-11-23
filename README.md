@@ -1,6 +1,6 @@
 # HEARD — Festival Buddy
 
-Festival-Companion-App für MODEM 2026. Artists vorab hören, bewerten, mit der Crew vergleichen und den persönlichen Timetable bauen — auch offline.
+Festival-Companion-App (aktuell MODEM 2027, vorher MODEM/MOYN 2026). Artists vorab hören, bewerten, mit der Crew vergleichen und den persönlichen Timetable bauen — auch offline.
 
 **Live:** https://3dclassen.github.io/heard/
 **Firebase:** heard-lineup (Firestore + Auth)
@@ -45,6 +45,8 @@ heard/
 ├── icons/
 │   ├── icon-192.png    PWA App-Icon (muss manuell erstellt werden)
 │   └── icon-512.png    PWA App-Icon (muss manuell erstellt werden)
+├── vendor/firebase/    Firebase-SDK lokal (nötig für Offline-Start)
+├── version.js          Versionsnummer (bei jedem Release erhöhen)
 ├── sw.js               Service Worker (Offline-Caching)
 ├── manifest.json       PWA Manifest
 └── README.md
@@ -95,44 +97,7 @@ Jeder Push auf `main` deployt automatisch. Nach dem Push ca. 1–2 Minuten warte
 
 ### Security Rules (Firestore)
 
-In der Firebase Console unter **Firestore → Rules** folgende Rules eintragen:
-
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    // Festivals: eingeloggte User lesen, nur Admins schreiben
-    match /festivals/{festivalId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Artists: eingeloggte User lesen, nur Admins schreiben
-    match /artists/{artistId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Ratings: alle lesen, jeder kann eigene schreiben
-    match /ratings/{ratingId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null &&
-        request.resource.data.user_id == request.auth.uid;
-    }
-
-    // Users: eigenes Profil lesen/schreiben, Admin liest alle
-    match /users/{userId} {
-      allow read: if request.auth != null &&
-        (request.auth.uid == userId ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-  }
-}
-```
+Die aktuell gültigen Rules stehen in der Firebase Console unter **Firestore → Rules** (Quelle der Wahrheit) und sind in `heard.md` Abschnitt 8 beschrieben. Die frühere Kopie hier war veraltet und wurde entfernt.
 
 ### Authorized Domains (Firebase Auth)
 

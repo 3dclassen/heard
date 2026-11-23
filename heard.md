@@ -1,7 +1,7 @@
 HEARD — Product Requirements Document
-Version: 0.15 Stand: Mai 2026 Autor: Daniel Classen Status: Prototyp live (v0.15) — Sprint 8 fertig (Crew-System, Ähnlichkeitsscore, Mobile-Fix)
+Version: 0.30 Stand: November 2026 Autor: Daniel Classen Status: live (v0.30), Update für MODEM 2027 (02.–08.08.2027) in Arbeit — siehe PLAN-2027.md
 
-Dieses Dokument ist das zentrale Pflichtenheft für HEARD. Es wird bei jeder Session in VS Code als Kontext mitgegeben, damit Claude den aktuellen Stand kennt und korrekte Entscheidungen trifft.
+Dieses Dokument ist das zentrale Pflichtenheft für HEARD. Den aktuellen Arbeitsplan findest du in PLAN-2027.md; was seit v0.15 dazukam, steht in Abschnitt 9a. Es wird bei jeder Session in VS Code als Kontext mitgegeben, damit Claude den aktuellen Stand kennt und korrekte Entscheidungen trifft.
 
 1. Vision & Ziel
    Ein Festival-Companion der dir hilft, das Line-Up eines Festivals vorab zu hören, zu bewerten und daraus deinen persönlichen Timetable zu bauen — gemeinsam mit deinen Festivalbegleiter\*innen.
@@ -41,7 +41,7 @@ Datenbank: Firebase Firestore (Spark Plan, kostenlos)
 
 Authentication: Firebase Auth (Google Login) + Offline-Auth (Passphrase)
 
-Offline: Service Worker + localStorage Cache
+Offline: Service Worker (Precache inkl. lokalem Firebase-SDK in vendor/firebase/) + localStorage Cache, gespiegelt in IndexedDB
 
 Scraper: Node.js Script (lokal, einmalig ausführen)
 
@@ -94,7 +94,13 @@ Warum Firebase? Direkte DB-Zugriffe aus dem Frontend, kein eigener Server, koste
 
 │ └── package.json
 
-├── sw.js ← Service Worker (Cache: heard-v7)
+├── vendor/firebase/ ← Firebase-SDK 10.14.1 lokal (seit v0.30, kein CDN zur Laufzeit)
+
+├── version.js ← einzige Versionsquelle (APP_VERSION), treibt SW-Cache + Anzeige
+
+├── recap.html, help.html ← Recap-Seite, FAQ
+
+├── sw.js ← Service Worker (Cache: heard-v<APP_VERSION>)
 
 ├── manifest.json ← PWA Manifest
 
@@ -534,7 +540,15 @@ Logo-Click (Prio 4 aus Sprint-8-Plan):
 - Auf index.html: Panel schließen + scroll to top (unverändert, korrekt)
 - Auf crew.html / timetable.html: normaler <a href>-Link zu index.html → kein JS-Intercept nötig
 
-🔲 Sprint 9 — Timetable Admin-Flow
+
+9a. Änderungen seit v0.15 (aus dem Git-Verlauf)
+v0.16 Help/FAQ-Seite · Juni 2026: vollständige DE/EN-Internationalisierung (i18n.js), Microsoft-Login ausgeblendet
+v0.19–0.2x (Juli 2026): Timetable-Import MODEM 2026, Crew-Kommentare, Crew-Filter im Timetable, PWA-Update-Erkennung, Passphrase-Dialog-UX
+August 2026: Offline-Login-Hänger behoben, Nachbewertung (Vorher/Nachher), Recap-Seite mit Statistik + Crew-Leaderboard, Filter "Gesehen", SW-Update-Deadlock behoben (version.js nie aus Cache), Hamburger-Menü, Artist/Rating-Cache pro Festival getrennt, Festival-Wechsel offline, MOYN-Timetable-Import (scraper/import-moyn-timetable.js, 229/330 Artists), Crew ist jetzt PRO FESTIVAL (nicht mehr app-weit)
+v0.30 (Nov 2026): Offline-Fix — Firebase-SDK lokal in vendor/firebase/ (vorher gstatic.com, vom SW nie gecacht → App startete offline nicht, wenn der Browser-Cache geleert war, v.a. iOS), SW-Fallback für alle Seiten (ignoreSearch), Passphrase-Hash + Cache-User zusätzlich in IndexedDB gespiegelt + storage.persist(), Timeout (5 s) beim Profil-Laden gegen "WLAN ohne Internet"
+Hinweis: Das Datenmodell der Crews ist inzwischen festivalbezogen (siehe js/firebase.js / crew.js). Die Abschnitte 7.5/7.6/12a beschreiben den Stand v0.15.
+
+🔲 Sprint 9 — Timetable Admin-Flow (in der Praxis über scraper/import-*.js gelöst, siehe PLAN-2027.md Phase 3)
 Wenn MODEM den Timetable veröffentlicht (Juli 2026):
 
 Admin fotografiert Timetable

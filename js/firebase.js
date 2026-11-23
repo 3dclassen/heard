@@ -2,7 +2,7 @@
 // Initialisiert Firebase und exportiert alle benötigten Funktionen.
 // Firebase API Key im Frontend ist OK — Sicherheit läuft über Security Rules.
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp } from "../vendor/firebase/firebase-app.js";
 import {
   getFirestore,
   collection,
@@ -18,7 +18,7 @@ import {
   serverTimestamp,
   writeBatch,
   enableIndexedDbPersistence,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+} from "../vendor/firebase/firebase-firestore.js";
 import {
   getAuth,
   GoogleAuthProvider,
@@ -26,7 +26,7 @@ import {
   signInWithPopup,
   signOut,
   onAuthStateChanged,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+} from "../vendor/firebase/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDC_Lks22kSzmd8-R7XrrhWoUlMrpkxFxc",

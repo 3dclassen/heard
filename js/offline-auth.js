@@ -7,6 +7,70 @@ const LS_HASH      = 'heard_offline_hash';
 const LS_USER      = 'heard_user_cache';
 const LS_DISMISSED = 'heard_passphrase_prompt_dismissed';
 
+// ── Speicher-Härtung (iOS) ──
+// iOS räumt localStorage von Web-Apps nach Inaktivität weg, IndexedDB hält meist länger.
+// Deshalb spiegeln wir die offline-kritischen Werte zusätzlich in IndexedDB und holen sie
+// beim Start zurück, falls localStorage leer ist. Zusätzlich bitten wir den Browser um
+// dauerhaften Speicher (storage.persist) — iOS gewährt das für installierte Home-Screen-Apps.
+const MIRRORED = [LS_HASH, LS_USER, LS_DISMISSED];
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('heard-offline', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSet(key, value) {
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      if (value == null) tx.objectStore('kv').delete(key); else tx.objectStore('kv').put(value, key);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch { /* IndexedDB nicht verfügbar — localStorage bleibt */ }
+}
+
+async function idbGet(key) {
+  try {
+    const db = await idbOpen();
+    const value = await new Promise((res, rej) => {
+      const req = db.transaction('kv').objectStore('kv').get(key);
+      req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+    });
+    db.close();
+    return value;
+  } catch { return undefined; }
+}
+
+function setItem(key, value) {
+  localStorage.setItem(key, value);
+  idbSet(key, value);
+}
+
+// Holt fehlende Werte aus IndexedDB zurück nach localStorage und fragt persistenten Speicher an.
+// Wird beim Laden des Moduls abgewartet, damit hasOfflineHash()/hasCachedUser() sofort stimmen.
+export async function restoreOfflineStorage() {
+  try {
+    for (const key of MIRRORED) {
+      if (localStorage.getItem(key) == null) {
+        const value = await idbGet(key);
+        if (value != null) localStorage.setItem(key, value);
+      } else {
+        idbSet(key, localStorage.getItem(key)); // Spiegel auffrischen
+      }
+    }
+    if (navigator.storage?.persist) navigator.storage.persist();
+  } catch (err) {
+    console.warn('[offline-auth] restoreOfflineStorage fehlgeschlagen:', err);
+  }
+}
+await restoreOfflineStorage();
+
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -14,7 +78,7 @@ async function sha256(text) {
 
 export async function setupPassphrase(passphrase) {
   const hash = await sha256(passphrase.trim());
-  localStorage.setItem(LS_HASH, hash);
+  setItem(LS_HASH, hash);
   return hash;
 }
 
@@ -34,7 +98,7 @@ export function hasOfflineHash() {
 // vorgeschlagen wird, obwohl der User schon eine eingerichtet hat.
 export function importOfflineHash(hash) {
   if (!hash) return;
-  localStorage.setItem(LS_HASH, hash);
+  setItem(LS_HASH, hash);
 }
 
 // Merkt sich, dass der User den Setup-Vorschlag bewusst weggeklickt hat, damit er
@@ -45,13 +109,13 @@ export function hasDismissedPassphrasePrompt() {
 }
 
 export function dismissPassphrasePrompt() {
-  localStorage.setItem(LS_DISMISSED, '1');
+  setItem(LS_DISMISSED, '1');
 }
 
 // Bereits in Firebase hinterlegten Dismissed-Status lokal übernehmen (z.B. nach
 // Storage-Verlust oder auf einem neuen Gerät) — analog zu importOfflineHash().
 export function importDismissed(flag) {
-  if (flag) localStorage.setItem(LS_DISMISSED, '1');
+  if (flag) setItem(LS_DISMISSED, '1');
 }
 
 export function hasCachedUser() {
@@ -64,7 +128,7 @@ export function getCachedUser() {
 }
 
 export function cacheUserForOffline(user) {
-  localStorage.setItem(LS_USER, JSON.stringify({
+  setItem(LS_USER, JSON.stringify({
     uid:         user.uid,
     displayName: user.displayName || '',
     email:       user.email       || '',
@@ -81,7 +145,12 @@ export function cacheUserForOffline(user) {
 export async function ensureUserProfileOffline(user) {
   if (!isOnline()) return null;
   try {
-    return await ensureUserProfile(user);
+    // navigator.onLine ist bei "WLAN ohne Internet" (Festivalgelände!) true — der Firestore-
+    // Aufruf würde dann lange hängen. Deshalb mit Timeout; danach ohne Profil weiter.
+    return await Promise.race([
+      ensureUserProfile(user),
+      new Promise(resolve => setTimeout(() => resolve(null), 5000))
+    ]);
   } catch (err) {
     console.warn('[offline-auth] ensureUserProfile fehlgeschlagen, fahre ohne Profil fort:', err);
     return null;

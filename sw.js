@@ -27,6 +27,11 @@ const STATIC_ASSETS = [
   './js/crew.js',
   './js/recap.js',
   './manifest.json',
+  // Firebase-SDK liegt lokal (vendor/) statt auf gstatic.com — sonst startet die App
+  // offline nicht, sobald der Browser (v.a. iOS) den HTTP-Cache geleert hat.
+  './vendor/firebase/firebase-app.js',
+  './vendor/firebase/firebase-auth.js',
+  './vendor/firebase/firebase-firestore.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -85,9 +90,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Statische Assets: Cache first, dann Network
+  // Statische Assets: Cache first, dann Network.
+  // ignoreSearch: Seiten/Skripte mit Query-String (z.B. ?v=0.30, ?foo) treffen trotzdem den
+  // Cache-Eintrag — sonst läuft die Anfrage offline ins Leere.
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
       return fetch(event.request).then(response => {
         if (response && response.status === 200 && response.type === 'basic') {
@@ -96,10 +103,12 @@ self.addEventListener('fetch', event => {
         }
         return response;
       }).catch(() => {
-        // Offline-Fallback: index.html für Navigation-Requests
+        // Offline-Fallback für Navigation: erst die passende Seite, dann index.html
         if (event.request.mode === 'navigate') {
-          return caches.match('./index.html');
+          return caches.match(url.pathname, { ignoreSearch: true })
+            .then(page => page || caches.match('./index.html'));
         }
+        return Response.error();
       });
     })
   );
