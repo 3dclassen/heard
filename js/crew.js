@@ -30,7 +30,7 @@ let state = {
   festivals:        [],
   allCrews:         [],
   filterMember:     null,
-  activeFestivalId: 'modem-2026',
+  activeFestivalId: 'modem-2027',
   unsubscribers:    []
 };
 
@@ -73,7 +73,7 @@ onAuthChange(async user => {
     // Offline-sicher: siehe offline-auth.js — kein hängender Firestore-Roundtrip
     // wenn dieses users/{uid}-Doc lokal noch nicht gecacht ist.
     state.userProfile = await ensureUserProfileOffline(user);
-    state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2026';
+    state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2027';
     // getOrCreateMyInviteCode() ist ein Firestore-Read — hat offline ohne warmen Cache
     // dasselbe Hänge-Risiko, daher hier ebenfalls übersprungen.
     state.myInviteCode = isOnline() ? await getOrCreateMyInviteCode(user.uid, state.activeFestivalId) : null;

@@ -34,6 +34,7 @@ const APP_VERSION = self.APP_VERSION;
 
 const FESTIVAL_STAGE_LABELS = {
   'modem-2026': { hive: 'The Hive', swamp: 'The Swamp', seed: 'The Seed' },
+  'modem-2027': { hive: 'The Hive', swamp: 'The Swamp', seed: 'The Seed' },
   'moyn-2026': {
     main: 'Main',
     'outdoor-oase': 'Outdoor Oase',
@@ -75,7 +76,7 @@ let state = {
   ratings:          [],
   users:            [],
   festivals:        [],
-  activeFestivalId: 'modem-2026',
+  activeFestivalId: 'modem-2027',
   filterStage:      'all',
   filterStatus:     'all',
   searchQuery:      '',
@@ -180,7 +181,7 @@ onAuthChange(async user => {
       // geleerter Cache) — genau das hat die App vorher komplett blockiert, bevor
       // überhaupt die Passphrase-Eingabe erreicht wurde.
       state.userProfile = await ensureUserProfileOffline(user);
-      state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2026';
+      state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2027';
       showApp();
       startListeners();
       await syncOfflineRatings();

@@ -57,7 +57,7 @@ let state = {
   festivals:        [],
   activeDay:        null,
   availableDays:    [],
-  activeFestivalId: 'modem-2026',
+  activeFestivalId: 'modem-2027',
   minRating:        loadMinRating(),
   viewMode:         loadViewMode(),
   unsubscribers:    []
@@ -77,7 +77,7 @@ onAuthChange(async user => {
     // Offline-sicher: siehe offline-auth.js — kein hängender Firestore-Roundtrip
     // wenn dieses users/{uid}-Doc lokal noch nicht gecacht ist.
     state.userProfile = await ensureUserProfileOffline(user);
-    state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2026';
+    state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2027';
     setupNav();
     startListeners();
   } catch (err) {

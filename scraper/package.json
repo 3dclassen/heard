@@ -4,8 +4,8 @@
   "description": "Scrapt Artists + SoundCloud-Links von den MODEM-Seiten und importiert sie in Firebase",
   "type": "module",
   "scripts": {
-    "scrape": "node scrape-modem.js",
-    "scrape:dry": "node scrape-modem.js --dry-run",
+    "scrape": "node scrape-modem.js --write",
+    "scrape:dry": "node scrape-modem.js",
     "scrape:moyn": "node scrape-moyn.js",
     "scrape:moyn:dry": "node scrape-moyn.js --dry-run",
     "import:timetable:dry": "node import-timetable.js",

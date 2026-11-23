@@ -19,7 +19,7 @@ import {
 import { t, applyTranslations, setupLangToggle } from "./i18n.js";
 import { setupNavMenu } from "./nav-menu.js";
 
-const FESTIVAL_ID = "modem-2026";
+const FESTIVAL_ID = "modem-2027";
 
 let state = {
   user: null,

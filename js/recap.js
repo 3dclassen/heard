@@ -30,7 +30,7 @@ let state = {
   artists:          [],
   ratings:          [],
   festivals:        [],
-  activeFestivalId: 'modem-2026',
+  activeFestivalId: 'modem-2027',
   unsubscribers:    []
 };
 
@@ -44,7 +44,7 @@ onAuthChange(async user => {
 
   try {
     state.userProfile = await ensureUserProfileOffline(user);
-    state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2026';
+    state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2027';
   } catch (err) {
     console.error('[recap] onAuthChange Fehler:', err);
   }
