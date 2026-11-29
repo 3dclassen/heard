@@ -35,7 +35,7 @@ nachladen. Fortschritt anzeigen.
 | Läuft der versteckte Player in der installierten iPhone-App? | Sync nur über sichtbaren Player |
 | Öffnet ein Track-Link die SoundCloud-App (iOS + Android)? Auch private Tracks? | Hinweis in der App |
 
-## Etappe 1 — privater Prototyp (gebaut, v0.32; Test auf dem Handy offen)
+## Etappe 1 — privater Prototyp (gebaut, v0.32; auf dem Handy getestet, läuft)
 **Daten (nur für den Besitzer lesbar):**
 - `users/{uid}/playlists/{scPlaylistId}`: `title`, `secret_token`, `source_url`, `tracks[]`
   (`id`, `title`, `uploader`, `duration`, `url`), `synced_at`
@@ -62,6 +62,18 @@ Wichtig: Ein leeres oder unvollständiges Ergebnis überschreibt nie den gespeic
 
 **Offline:** letzter Stand aus dem lokalen Cache, Bewertungen in die Warteschlange. Der Player
 wird nur online geladen und darf den App-Start nie blockieren.
+
+## DJs und Festivals verknüpfen (gebaut, v0.33)
+- Playlist: Hinweis je Track ("FARSEER · MODEM 2026 · hat gespielt"), Zusammenfassung je Festival,
+  Filter "Auf Festivals". Im Track-Panel Sprung zum Artist und "Passt nicht".
+- Lineup: "♫ n" an der Artist-Karte, im Panel die Tracks aus den eigenen Playlists.
+- Gilt für alle Festivals in HEARD. Logik in `js/dj-match.js`, Laden/Cache in `js/lineups.js`
+  (Lineups höchstens alle 12 Stunden neu).
+- Erkennung: eigenes SoundCloud-Profil des Artists oder Name im Titel/Uploader. Namenstreffer können
+  danebenliegen; ausgeblendete stehen in `track_notes/{id}.dj_hidden` (keine neuen Regeln nötig).
+- "spielt"/"hat gespielt" kommt aus `date_end` des Festivals. `modem-2026` und `moyn-2026` haben
+  kein Datum; dort gilt: ab Oktober ist die Saison des Jahres vorbei.
+- Offen: Anzeige auch im Timetable.
 
 ## Etappe 2 — Komfort
 - "Neu seit letztem Besuch" markieren

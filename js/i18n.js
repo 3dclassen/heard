@@ -2,6 +2,14 @@
 
 const TRANSLATIONS = {
   de: {
+    'pl.filter_festival': 'Auf Festivals',
+    'dj.played': 'hat gespielt',
+    'dj.playing': 'spielt',
+    'dj.lineup': 'im Lineup',
+    'dj.not_match': 'Passt nicht',
+    'dj.restore': 'Ausgeblendete DJs wieder zeigen',
+    'dj.by_name': 'Über den Namen erkannt',
+    'dj.in_playlists': 'In Deinen Playlists',
     'nav.playlists': 'Playlists',
     'pl.title': 'Playlists',
     'pl.link_placeholder': 'SoundCloud-Link einfügen…',
@@ -281,6 +289,14 @@ const TRANSLATIONS = {
   },
 
   en: {
+    'pl.filter_festival': 'At festivals',
+    'dj.played': 'played',
+    'dj.playing': 'playing',
+    'dj.lineup': 'on the lineup',
+    'dj.not_match': 'Not a match',
+    'dj.restore': 'Show hidden DJs again',
+    'dj.by_name': 'Matched by name',
+    'dj.in_playlists': 'In your playlists',
     'nav.playlists': 'Playlists',
     'pl.title': 'Playlists',
     'pl.link_placeholder': 'Paste SoundCloud link…',

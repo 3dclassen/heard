@@ -415,6 +415,16 @@ export function onAllCrewsChange(callback) {
   );
 }
 
+// Alle Lineups auf einmal — für die DJ-Erkennung in den Playlists
+export async function getAllLineups() {
+  const [artists, festivals] = await Promise.all([
+    getDocs(collection(db, "artists")),
+    getDocs(collection(db, "festivals")),
+  ]);
+  const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return { artists: rows(artists), festivals: rows(festivals) };
+}
+
 // ── Playlists (privat pro Nutzer: users/{uid}/…) ──
 
 export function onPlaylistsChange(uid, callback, onError) {

@@ -740,3 +740,4 @@ Warum noch nicht im Prototyp:
 playlists.html + js/playlists.js + js/soundcloud.js: eigene SoundCloud-Playlists mit Sternen und Kommentaren, ohne API-Schlüssel (oEmbed + Widget API).
 Daten: users/{uid}/playlists/{scPlaylistId}, users/{uid}/track_notes/{scTrackId} — nur für den Besitzer lesbar, Regeln in firestore.rules (ersetzt den Stand in Abschnitt 8).
 Plan und offene Risiken: PLAN-PLAYLISTS.md
+v0.33: DJs aus den Lineups aller Festivals werden in Playlist-Tracks erkannt (js/dj-match.js, js/lineups.js) und beim Artist im Lineup als "In Deinen Playlists" gezeigt.

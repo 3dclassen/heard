@@ -9,6 +9,8 @@ import {
 import { isOnline } from './sync.js';
 import { getCachedUser } from './offline-auth.js';
 import { extractLink, safeUrl, resolvePlaylist, loadTracks } from './soundcloud.js';
+import { matchTrack, stageName } from './dj-match.js';
+import { loadDjIndex, readPlaylistCache } from './lineups.js';
 import { setupNavMenu } from './nav-menu.js';
 import { t, applyTranslations, setupLangToggle } from './i18n.js';
 
@@ -23,15 +25,14 @@ const state = {
   syncing: null,          // { id, done, total }
   synced: new Set(),      // in dieser Sitzung schon abgeglichen
   panelTrack: null, draft: null,
+  djIndex: null,
+  deepLink: new URLSearchParams(location.search),
   unsubscribers: []
 };
 
 // ── Lokaler Cache (Offline-Anzeige) ──
 
 const cacheKey = () => `heard_playlists_${state.uid}`;
-function readCache() {
-  try { return JSON.parse(localStorage.getItem(cacheKey())) || {}; } catch { return {}; }
-}
 function writeCache() {
   try {
     localStorage.setItem(cacheKey(), JSON.stringify({ playlists: state.playlists, notes: state.notes }));
@@ -54,10 +55,12 @@ onAuthChange(user => {
 
   state.uid = user?.uid || cached.uid;
   state.readOnly = !user;
-  const cache = readCache();
+  const cache = readPlaylistCache(state.uid);
   state.playlists = cache.playlists || [];
   state.notes = cache.notes || {};
+  state.openId = state.openId || state.deepLink.get('playlist');
   render();
+  loadDjIndex(index => { state.djIndex = index; render(); openDeepLink(); });
   if (!user) return;
 
   state.unsubscribers = [
@@ -65,7 +68,7 @@ onAuthChange(user => {
       // Ein leerer Firestore-Cache darf den lokalen Stand nicht verdrängen
       if (!list.length && fromCache) return;
       state.playlists = list;
-      writeCache(); render(); autoSync();
+      writeCache(); render(); autoSync(); openDeepLink();
     }, showDbError),
     onTrackNotesChange(state.uid, (notes, fromCache) => {
       if (!Object.keys(notes).length && fromCache) return;
@@ -164,6 +167,87 @@ function removePlaylist(id) {
   deletePlaylist(state.uid, id).catch(showDbError);
 }
 
+// ── DJs auf Festivals ──
+
+const djMatches = track => (state.djIndex
+  ? matchTrack(track, state.djIndex, state.notes[track.id]?.dj_hidden || []) : []);
+
+const statusText = status => t(status === 'past' ? 'dj.played' : status === 'upcoming' ? 'dj.playing' : 'dj.lineup');
+
+// Kurze Hinweise am Track: ein Chip je DJ und Festival, immer mit Namen
+function djChips(matches) {
+  return matches.flatMap(m => {
+    const seen = new Set();
+    return m.appearances.filter(a => !seen.has(a.festivalId) && seen.add(a.festivalId)).map(a =>
+      `<span class="dj-chip ${a.status}">${esc(m.name)} · ${esc(a.festival)} · ${esc(statusText(a.status))}</span>`);
+  }).join('');
+}
+
+// Je Festival: welche DJs aus dieser Trackliste stehen im Lineup?
+function djSummary(tracks) {
+  const festivals = new Map();
+  for (const track of tracks) {
+    for (const match of djMatches(track)) {
+      for (const a of match.appearances) {
+        if (!festivals.has(a.festivalId)) festivals.set(a.festivalId, { ...a, djs: new Set() });
+        festivals.get(a.festivalId).djs.add(match.key);
+      }
+    }
+  }
+  return [...festivals.values()].sort((a, b) =>
+    (b.status === 'upcoming') - (a.status === 'upcoming') || b.year - a.year);
+}
+
+const summaryLine = f =>
+  `<span class="dj-chip ${f.status}">${esc(f.festival)}: ${f.djs.size} ${f.djs.size === 1 ? 'DJ' : 'DJs'} · ${esc(statusText(f.status))}</span>`;
+
+function djPanelHtml(track) {
+  const matches = djMatches(track);
+  const hidden = state.notes[track.id]?.dj_hidden || [];
+  return matches.map(m => `
+    <div class="dj-box">
+      <div class="dj-box-head">
+        <strong>${esc(m.name)}</strong>
+        <button class="dj-hide" data-hide="${esc(m.key)}" ${state.readOnly ? 'disabled' : ''}>${esc(t('dj.not_match'))}</button>
+      </div>
+      ${m.appearances.map(a => `
+        <a class="dj-link" href="./index.html?festival=${encodeURIComponent(a.festivalId)}&artist=${encodeURIComponent(a.artistId)}">
+          <span class="dj-chip ${a.status}">${esc(a.festival)} · ${esc(stageName(a.stage))} · ${esc(statusText(a.status))}</span> →
+        </a>`).join('')}
+      ${m.via === 'name' ? `<div class="dj-hint">${esc(t('dj.by_name'))}</div>` : ''}
+    </div>`).join('')
+    + (hidden.length && !state.readOnly ? `<button class="dj-hide" data-restore>${esc(t('dj.restore'))}</button>` : '');
+}
+
+function renderDjPanel(track) {
+  const box = $('pl-dj');
+  if (!box) return;
+  box.innerHTML = djPanelHtml(track);
+  box.querySelectorAll('[data-hide]').forEach(b => b.addEventListener('click', () =>
+    setHidden(track, [...(state.notes[track.id]?.dj_hidden || []), b.dataset.hide])));
+  box.querySelector('[data-restore]')?.addEventListener('click', () => setHidden(track, []));
+}
+
+// Sofort speichern, ohne die noch nicht gespeicherten Sterne/Kommentare anzufassen
+function setHidden(track, dj_hidden) {
+  const old = state.notes[track.id] || {};
+  const note = { rating: old.rating || 0, listened: !!old.listened, comment: old.comment || '', dj_hidden };
+  state.notes = { ...state.notes, [track.id]: note };
+  writeCache(); render(); renderDjPanel(track);
+  saveTrackNote(state.uid, track.id, note).catch(showDbError);
+}
+
+// ?playlist=…&track=… (Sprung aus dem Lineup)
+function openDeepLink() {
+  const trackId = state.deepLink.get('track');
+  const playlist = state.playlists.find(p => p.id === state.openId);
+  const track = playlist?.tracks?.find(tr => tr.id === trackId);
+  if (!track) return;
+  state.deepLink.delete('track');
+  history.replaceState({}, '', location.pathname);
+  openPanel(track, playlist);
+}
+
 // ── Anzeige ──
 
 const stars = rating => [1, 2, 3, 4, 5]
@@ -194,6 +278,7 @@ function renderOverview(root) {
           <div>
             <div class="artist-name">${esc(p.title)}</div>
             <div class="artist-meta">${esc(p.author)} · ${(p.tracks || []).length} Tracks</div>
+            <div class="dj-chips">${djSummary(p.tracks || []).map(summaryLine).join('')}</div>
           </div>
         </div>`).join('') || `<div class="empty-state"><p>${esc(t('pl.empty'))}</p></div>`}
     </div>`;
@@ -210,6 +295,7 @@ function renderPlaylist(root, playlist) {
   let tracks = (playlist.tracks || []).map((tr, i) => ({ ...tr, position: i + 1 }));
   if (state.filter === 'unrated') tracks = tracks.filter(tr => !rating(tr));
   if (state.filter === 'rated')   tracks = tracks.filter(tr => rating(tr));
+  if (state.filter === 'festival') tracks = tracks.filter(tr => djMatches(tr).length);
   if (state.sort === 'rating')    tracks.sort((a, b) => rating(b) - rating(a) || a.position - b.position);
 
   const pill = (group, value, label) =>
@@ -223,10 +309,12 @@ function renderPlaylist(root, playlist) {
       <button class="btn-danger" id="pl-remove">${esc(t('pl.remove'))}</button>
     </div>
     <p class="pl-hint" id="pl-status"></p>
+    <div class="dj-chips dj-summary">${djSummary(playlist.tracks || []).map(summaryLine).join('')}</div>
     <div class="filter-pills">
       ${pill('filter', 'all', t('filter.all'))}
       ${pill('filter', 'unrated', t('filter.unrated'))}
       ${pill('filter', 'rated', t('filter.rated'))}
+      ${pill('filter', 'festival', t('pl.filter_festival'))}
     </div>
     <div class="filter-pills">
       ${pill('sort', 'order', t('pl.sort_order'))}
@@ -240,6 +328,7 @@ function renderPlaylist(root, playlist) {
             <div class="pl-main">
               <div class="artist-name">${tr.position}. ${esc(tr.title || t('pl.unknown_track'))}</div>
               <div class="artist-meta">${esc(tr.uploader)} ${tr.duration ? '· ' + minutes(tr.duration) : ''} ${note.listened ? '· ✓' : ''}</div>
+              <div class="dj-chips">${djChips(djMatches(tr))}</div>
               ${note.comment ? `<div class="card-comment own">${esc(note.comment)}</div>` : ''}
             </div>
             <div class="card-right"><div class="stars-mini">${stars(note.rating || 0)}</div></div>
@@ -286,6 +375,7 @@ function openPanel(track, playlist) {
       <div class="panel-artist-meta">${esc(track.uploader)} ${minutes(track.duration)}</div>
     </div>
     ${url ? `<a class="btn-soundcloud" href="${esc(url)}" target="_blank" rel="noopener">${esc(t(safeUrl(track.url) ? 'pl.open_track' : 'pl.open_playlist'))}</a>` : ''}
+    <div id="pl-dj"></div>
     <div class="stars-input">
       ${[1, 2, 3, 4, 5].map(n => `<button class="star-btn" data-star="${n}" aria-label="${n}">★</button>`).join('')}
     </div>
@@ -304,6 +394,7 @@ function openPanel(track, playlist) {
     paint();
   }));
   paint();
+  renderDjPanel(track);
   $('pl-save').addEventListener('click', saveNote);
   $('pl-panel').classList.add('open');
   $('pl-backdrop').classList.add('open');
@@ -319,7 +410,9 @@ $('pl-backdrop').addEventListener('click', closePanel);
 function saveNote() {
   const id = state.panelTrack?.id;
   if (!id || state.readOnly) return;
+  const dj_hidden = state.notes[id]?.dj_hidden;
   const note = {
+    ...(dj_hidden?.length && { dj_hidden }),
     rating:   state.draft.rating,
     listened: $('pl-listened').checked,
     comment:  $('pl-comment').value.trim()

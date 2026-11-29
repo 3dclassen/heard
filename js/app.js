@@ -4,8 +4,13 @@ import {
   auth, db,
   loginWithGoogle, loginWithMicrosoft, logout, onAuthChange,
   onArtistsChange, onRatingsChange, onUsersChange, onFestivalsChange,
-  saveRating, ratingId, saveOfflineAuthHash, saveOfflineAuthDismissed, saveActiveFestival, saveFestival
+  saveRating, ratingId, saveOfflineAuthHash, saveOfflineAuthDismissed, saveActiveFestival, saveFestival,
+  onPlaylistsChange, onTrackNotesChange
 } from './firebase.js';
+
+import { tracksByArtist } from './dj-match.js';
+import { loadDjIndex, readPlaylistCache } from './lineups.js';
+import { safeUrl } from './soundcloud.js';
 
 import {
   cacheArtists, getCachedArtists,
@@ -82,6 +87,10 @@ let state = {
   searchQuery:      '',
   sortBy:           'name-asc',
   openArtist:       null,
+  djIndex:          null,
+  playlists:        [],
+  trackNotes:       {},
+  playlistTracks:   new Map(),   // artistId → Tracks aus den eigenen Playlists
   unsubscribers:    []
 };
 
@@ -182,6 +191,7 @@ onAuthChange(async user => {
       // überhaupt die Passphrase-Eingabe erreicht wurde.
       state.userProfile = await ensureUserProfileOffline(user);
       state.activeFestivalId = state.userProfile?.active_festival_id || 'modem-2027';
+      applyFestivalDeepLink(user.uid);
       showApp();
       startListeners();
       await syncOfflineRatings();
@@ -208,6 +218,7 @@ onAuthChange(async user => {
       }
     } else {
       stopListeners();
+      stopPlaylistMatching();
       // Offline + gecachte Session vorhanden → Passphrase-Login anbieten
       if (!isOnline() && hasCachedUser() && hasOfflineHash()) {
         showOfflineLogin();
@@ -267,6 +278,7 @@ function showApp() {
   loginScreen.style.display = 'none';
   offlineLoginScreen.style.display = 'none';
   appShell.classList.add('visible');
+  startPlaylistMatching();
 
   if (state.user) {
     setNavAvatar(state.user);
@@ -461,6 +473,82 @@ function showPassphraseSetup() {
   });
 
   openPassphrasePanel();
+}
+
+// ── Eigene Playlists: welche Tracks gehören zu welchem Artist? ──
+
+var playlistUnsubscribers = null;
+
+function updatePlaylistTracks() {
+  if (!state.djIndex) return;
+  state.playlistTracks = tracksByArtist(state.playlists, state.trackNotes, state.djIndex);
+  render();
+}
+
+function startPlaylistMatching() {
+  const uid = state.user?.uid;
+  if (!uid || playlistUnsubscribers) return;
+  playlistUnsubscribers = [];
+  const cache = readPlaylistCache(uid);
+  state.playlists  = cache.playlists || [];
+  state.trackNotes = cache.notes || {};
+  loadDjIndex(index => { state.djIndex = index; updatePlaylistTracks(); });
+
+  // Ohne echte Anmeldung (Offline-Login) bleibt es beim gespeicherten Stand
+  if (auth.currentUser?.uid !== uid) return;
+  const warn = err => console.warn('[app] Playlists nicht lesbar:', err.code);
+  playlistUnsubscribers = [
+    onPlaylistsChange(uid, (list, fromCache) => {
+      if (!list.length && fromCache) return;
+      state.playlists = list;
+      updatePlaylistTracks();
+    }, warn),
+    onTrackNotesChange(uid, (notes, fromCache) => {
+      if (!Object.keys(notes).length && fromCache) return;
+      state.trackNotes = notes;
+      updatePlaylistTracks();
+    }, warn)
+  ];
+}
+
+function stopPlaylistMatching() {
+  playlistUnsubscribers?.forEach(u => u());
+  playlistUnsubscribers = null;
+  state.playlists = [];
+  state.trackNotes = {};
+  state.playlistTracks = new Map();
+}
+
+function playlistSectionHtml(artistId) {
+  const entries = state.playlistTracks.get(artistId) || [];
+  if (!entries.length) return '';
+  return `
+    <div class="dj-box">
+      <div class="dj-box-head"><strong>${t('dj.in_playlists')} (${entries.length})</strong></div>
+      ${entries.map(({ track, playlist }) => `
+        <div class="dj-track">
+          <a class="dj-link" href="./playlists.html?playlist=${encodeURIComponent(playlist.id)}&track=${encodeURIComponent(track.id)}">
+            <span>${escHtml(track.title || t('pl.unknown_track'))}</span>
+            <span class="dj-hint">${escHtml(playlist.title)}${state.trackNotes[track.id]?.rating ? ' · ' + Number(state.trackNotes[track.id].rating) + '★' : ''}</span>
+          </a>
+          ${safeUrl(track.url) ? `<a class="dj-play" href="${escHtml(track.url)}" target="_blank" rel="noopener" aria-label="${t('pl.open_track')}">▶</a>` : ''}
+        </div>`).join('')}
+    </div>`;
+}
+
+// ?festival=… (Sprung aus den Playlists zu einem Artist eines anderen Festivals)
+function applyFestivalDeepLink(uid) {
+  const url = new URL(location.href);
+  const festivalId = url.searchParams.get('festival');
+  if (!festivalId) return;
+  url.searchParams.delete('festival');
+  history.replaceState({}, '', url);
+  // Offline ist nur das zuletzt geladene Lineup da — dann nicht wechseln
+  if (!isOnline() || festivalId === state.activeFestivalId) return;
+  state.activeFestivalId = festivalId;
+  state.filterStage = 'all';
+  saveFilterState();
+  saveActiveFestival(uid, festivalId).catch(err => console.warn('[app] saveActiveFestival:', err));
 }
 
 // ── Firestore Listeners ──
@@ -912,6 +1000,7 @@ function renderArtistCard(artist) {
       <div class="artist-meta">
         <span class="stage-badge ${artist.stage}">${stageLabel}</span>
         <span class="listened-dot ${listened ? '' : 'hidden'}"></span>
+        ${state.playlistTracks.has(artist.id) ? `<span class="dj-count" title="${t('dj.in_playlists')}">♫ ${state.playlistTracks.get(artist.id).length}</span>` : ''}
       </div>
       ${commentHtml}
       <div class="card-right">
@@ -946,9 +1035,9 @@ let deepLinkHandled = false;
 
 function openArtistFromDeepLink() {
   if (deepLinkHandled) return;
-  deepLinkHandled = true;
   const artistId = new URLSearchParams(location.search).get('artist');
-  if (!artistId) return;
+  if (!artistId || !state.artists.some(a => a.id === artistId)) return;
+  deepLinkHandled = true;
   openPanel(artistId);
   const url = new URL(location.href);
   url.searchParams.delete('artist');
@@ -1010,6 +1099,7 @@ function renderPanel(artist) {
     </div>
 
     <div>${scBtn}</div>
+    ${playlistSectionHtml(artist.id)}
 
     <div class="rating-section">
       <label>${t('panel.my_rating')}</label>

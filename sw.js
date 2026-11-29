@@ -29,6 +29,8 @@ const STATIC_ASSETS = [
   './js/recap.js',
   './js/playlists.js',
   './js/soundcloud.js',
+  './js/dj-match.js',
+  './js/lineups.js',
   './manifest.json',
   // Firebase-SDK liegt lokal (vendor/) statt auf gstatic.com — sonst startet die App
   // offline nicht, sobald der Browser (v.a. iOS) den HTTP-Cache geleert hat.
