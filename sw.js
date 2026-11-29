@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   './timetable.html',
   './crew.html',
   './recap.html',
+  './playlists.html',
   './admin.html',
   './help.html',
   './css/design-tokens.css',
@@ -26,6 +27,8 @@ const STATIC_ASSETS = [
   './js/admin.js',
   './js/crew.js',
   './js/recap.js',
+  './js/playlists.js',
+  './js/soundcloud.js',
   './manifest.json',
   // Firebase-SDK liegt lokal (vendor/) statt auf gstatic.com — sonst startet die App
   // offline nicht, sobald der Browser (v.a. iOS) den HTTP-Cache geleert hat.
@@ -65,7 +68,9 @@ self.addEventListener('fetch', event => {
     url.hostname.includes('firestore.googleapis.com') ||
     url.hostname.includes('firebase') ||
     url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('gstatic.com')
+    url.hostname.includes('gstatic.com') ||
+    // SoundCloud (oEmbed + Player) nie cachen
+    url.hostname.includes('soundcloud.com') || url.hostname.includes('sndcdn.com')
   ) {
     return; // Browser-Standard verwenden
   }

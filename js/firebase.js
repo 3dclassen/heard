@@ -415,6 +415,36 @@ export function onAllCrewsChange(callback) {
   );
 }
 
+// ── Playlists (privat pro Nutzer: users/{uid}/…) ──
+
+export function onPlaylistsChange(uid, callback, onError) {
+  return onSnapshot(
+    collection(db, "users", uid, "playlists"),
+    (snap) => callback(snap.docs.map((d) => ({ id: d.id, ...d.data() })), snap.metadata.fromCache),
+    onError,
+  );
+}
+
+export function savePlaylist(uid, playlistId, data) {
+  return setDoc(doc(db, "users", uid, "playlists", playlistId), data, { merge: true });
+}
+
+export function deletePlaylist(uid, playlistId) {
+  return deleteDoc(doc(db, "users", uid, "playlists", playlistId));
+}
+
+export function onTrackNotesChange(uid, callback, onError) {
+  return onSnapshot(
+    collection(db, "users", uid, "track_notes"),
+    (snap) => callback(Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])), snap.metadata.fromCache),
+    onError,
+  );
+}
+
+export function saveTrackNote(uid, trackId, note) {
+  return setDoc(doc(db, "users", uid, "track_notes", trackId), { ...note, updated_at: serverTimestamp() });
+}
+
 // Re-exports für direkten Import in anderen Modulen
 export {
   serverTimestamp,

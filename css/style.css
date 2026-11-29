@@ -2290,3 +2290,12 @@ details[open] > .faq-question::after {
   font-weight: 600;
   color: var(--accent-light);
 }
+
+/* ── Playlists ── */
+.pl-add { display: flex; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.pl-add .text-input { flex: 1; min-width: 0; }
+.pl-actions { display: flex; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.pl-hint { color: var(--text-muted); font-size: var(--font-size-sm); margin-bottom: var(--space-md); }
+.pl-back { background: none; border: 0; color: var(--accent-light); cursor: pointer; padding: var(--space-sm) 0; }
+.pl-card { cursor: pointer; }
+.pl-main { min-width: 0; }
