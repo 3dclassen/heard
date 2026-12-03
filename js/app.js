@@ -1,5 +1,6 @@
 // ── HEARD — Haupt-App (index.html) ──
 
+import { renderNavFestival } from './nav-festival.js';
 import {
   auth, db,
   loginWithGoogle, loginWithMicrosoft, logout, onAuthChange,
@@ -692,10 +693,7 @@ document.querySelector('.nav-logo')?.addEventListener('click', e => {
 function updateNavFestival() {
   const btn = $('nav-festival');
   if (!btn) return;
-  const f = state.festivals.find(f => f.id === state.activeFestivalId);
-  if (!f) { btn.style.display = 'none'; return; }
-  btn.textContent = f.name;
-  btn.style.display = '';
+  renderNavFestival(btn, state.festivals.find(f => f.id === state.activeFestivalId));
 }
 
 async function switchFestival(festivalId) {
@@ -995,7 +993,7 @@ function renderArtistCard(artist) {
   }
 
   return `
-    <div class="artist-card" data-id="${artist.id}">
+    <div class="artist-card" data-id="${artist.id}" data-stage="${escHtml(artist.stage || '')}">
       <div class="artist-name">${escHtml(artist.name)}</div>
       <div class="artist-meta">
         <span class="stage-badge ${artist.stage}">${stageLabel}</span>
