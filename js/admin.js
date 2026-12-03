@@ -45,11 +45,11 @@ onAuthChange(async (user) => {
 
   if (state.userProfile?.role !== "admin") {
     document.body.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:center;height:100dvh;color:#6b6b8a;text-align:center;padding:2rem">
+      <div style="display:flex;align-items:center;justify-content:center;height:100dvh;color:var(--text-muted);text-align:center;padding:2rem">
         <div>
           <div style="font-size:2rem;margin-bottom:1rem">🔒</div>
           <p>${t("admin.no_access")}</p>
-          <a href="./index.html" style="color:#7c3aed;margin-top:1rem;display:block">${t("admin.back")}</a>
+          <a href="./index.html" style="color:var(--accent-light);margin-top:1rem;display:block">${t("admin.back")}</a>
         </div>
       </div>`;
     return;

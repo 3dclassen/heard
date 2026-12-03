@@ -31,6 +31,17 @@ const STATIC_ASSETS = [
   './js/soundcloud.js',
   './js/dj-match.js',
   './js/lineups.js',
+  './js/theme.js',
+  './js/nav-festival.js',
+  './fonts/fonts.css',
+  './fonts/unbounded-var-latin.woff2',
+  './fonts/unbounded-var-latin-ext.woff2',
+  './fonts/atkinson-400-latin.woff2',
+  './fonts/atkinson-400-latin-ext.woff2',
+  './fonts/atkinson-400i-latin.woff2',
+  './fonts/atkinson-400i-latin-ext.woff2',
+  './fonts/atkinson-700-latin.woff2',
+  './fonts/atkinson-700-latin-ext.woff2',
   './manifest.json',
   // Firebase-SDK liegt lokal (vendor/) statt auf gstatic.com — sonst startet die App
   // offline nicht, sobald der Browser (v.a. iOS) den HTTP-Cache geleert hat.

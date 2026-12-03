@@ -1,5 +1,6 @@
 // ── HEARD — Crew-Seite (crew.html) ──
 
+import { renderNavFestival } from './nav-festival.js';
 import {
   auth, onAuthChange, logout,
   onArtistsChange, onRatingsChange, onUsersChange,
@@ -666,10 +667,7 @@ function goToArtist(artistId) {
 function updateNavFestival() {
   const btn = $('nav-festival');
   if (!btn) return;
-  const f = state.festivals.find(f => f.id === state.activeFestivalId);
-  if (!f) { btn.style.display = 'none'; return; }
-  btn.textContent = f.name;
-  btn.style.display = '';
+  renderNavFestival(btn, state.festivals.find(f => f.id === state.activeFestivalId));
 }
 
 // ── Festival-Panel ──

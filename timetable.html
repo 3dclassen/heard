@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a10">
+  <meta name="theme-color" content="#0d1738">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="HEARD">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/theme.js"></script>
   <title>HEARD — Mein Timetable</title>
 </head>
 <body>
@@ -31,9 +32,9 @@
         <a href="./admin.html"     class="nav-link" id="nav-admin" style="display:none" data-i18n="nav.admin">Admin</a>
       </div>
       <div class="lang-toggle">
-        <button class="lang-toggle-btn active" data-lang="de">DE</button>
+        <button class="lang-toggle-btn active" data-lang="de" title="Deutsch" aria-label="Auf Deutsch wechseln">DE</button>
         <span class="lang-toggle-sep">|</span>
-        <button class="lang-toggle-btn" data-lang="en">EN</button>
+        <button class="lang-toggle-btn" data-lang="en" title="English" aria-label="Switch to English">EN</button>
       </div>
       <div class="nav-avatar" id="nav-avatar">
         <img id="nav-avatar-img" src="" alt="Avatar">

@@ -1,5 +1,6 @@
 // ── HEARD — Timetable-Logik & UI (timetable.html) ──
 
+import { renderNavFestival } from './nav-festival.js';
 import {
   auth, onAuthChange,
   onArtistsChange, onRatingsChange, onCrewChange, onUsersChange, logout,
@@ -226,10 +227,7 @@ $('profile-backdrop')?.addEventListener('click', closeProfileModal);
 function updateNavFestival() {
   const btn = $('nav-festival');
   if (!btn) return;
-  const f = state.festivals.find(f => f.id === state.activeFestivalId);
-  if (!f) { btn.style.display = 'none'; return; }
-  btn.textContent = f.name;
-  btn.style.display = '';
+  renderNavFestival(btn, state.festivals.find(f => f.id === state.activeFestivalId));
 }
 
 function openFestivalPanel() {

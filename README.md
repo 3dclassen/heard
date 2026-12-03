@@ -30,7 +30,8 @@ heard/
 ├── crew.html           Crew-Vergleich: wer bewertet was wie
 ├── admin.html          Admin-Bereich (nur für role="admin")
 ├── css/
-│   └── style.css       Dunkles Festival-Theme
+│   ├── design-tokens.css  Farben, Schriften, Nacht- und Tagesmodus
+│   └── style.css       Look "Nachtblau"
 ├── js/
 │   ├── firebase.js     Firebase init, Auth, Firestore-Funktionen (exports)
 │   ├── app.js          Hauptlogik index.html: Auth, Artist-Liste, Panel

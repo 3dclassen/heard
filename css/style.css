@@ -17,7 +17,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.5;
   min-height: 100dvh;
   overflow-x: hidden;
@@ -143,7 +143,7 @@ input, textarea {
   top: 0;
   z-index: 100;
   height: var(--nav-height);
-  background: rgba(10, 10, 16, 0.92);
+  background: var(--nav-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -327,7 +327,7 @@ input, textarea {
 
 .pill.active {
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -338,16 +338,17 @@ input, textarea {
 
 .pill.active[data-stage="hive"] {
   background: var(--hive);
-  color: #000;
+  color: var(--on-stage);
 }
 
 .pill.active[data-stage="swamp"] {
   background: var(--swamp);
-  color: #000;
+  color: var(--on-stage);
 }
 
 .pill.active[data-stage="seed"] {
   background: var(--seed);
+  color: var(--on-stage);
 }
 
 .pill.active[data-status] {
@@ -457,9 +458,9 @@ input, textarea {
   border-radius: var(--radius-pill);
 }
 
-.stage-badge.hive   { background: rgba(245,158,11,0.15); color: var(--hive); }
-.stage-badge.swamp  { background: rgba(16,185,129,0.15); color: var(--swamp); }
-.stage-badge.seed   { background: rgba(244,63,94,0.15);  color: var(--seed); }
+.stage-badge.hive   { background: color-mix(in srgb, var(--hive) 16%, transparent); color: var(--hive-text); }
+.stage-badge.swamp  { background: color-mix(in srgb, var(--swamp) 16%, transparent); color: var(--swamp-text); }
+.stage-badge.seed   { background: color-mix(in srgb, var(--seed) 16%, transparent); color: var(--seed-text); }
 
 .listened-dot {
   width: 6px;
@@ -702,7 +703,7 @@ input, textarea {
 }
 
 .toggle-section.on-festival {
-  background: rgba(124, 58, 237, 0.06);
+  background: color-mix(in srgb, var(--accent-light) 7%, transparent);
   border: 1px dashed var(--border-light);
   border-radius: var(--radius-sm);
   padding: 0.75rem 1rem;
@@ -712,7 +713,7 @@ input, textarea {
 /* Nachbewertung — dieselbe Behandlung wie .toggle-section.on-festival, damit sie
    sich wie der dritte Schritt derselben Reise anfühlt (Vorher/Auf/Nachher). */
 .rating-section.after-festival {
-  background: rgba(124, 58, 237, 0.06);
+  background: color-mix(in srgb, var(--accent-light) 7%, transparent);
   border: 1px dashed var(--border-light);
   border-radius: var(--radius-sm);
   padding: 0.75rem 1rem;
@@ -770,7 +771,7 @@ input, textarea {
 }
 
 .toggle-switch input:checked + .toggle-slider::before {
-  background: #fff;
+  background: var(--on-accent);
   transform: translateX(18px);
 }
 
@@ -806,7 +807,7 @@ input, textarea {
 
 .btn-save {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   padding: 0.875rem 1.5rem;
   border-radius: var(--radius-pill);
   font-size: 1rem;
@@ -955,7 +956,7 @@ input, textarea {
 .day-tab.active, .rating-tab.active {
   background: var(--accent);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .timetable-slot {
@@ -968,7 +969,7 @@ input, textarea {
 
 .timetable-slot.conflict {
   border-color: var(--warning);
-  background: rgba(245, 158, 11, 0.05);
+  background: color-mix(in srgb, var(--warning) 6%, transparent);
 }
 
 .timetable-slot.clickable {
@@ -1003,7 +1004,7 @@ input, textarea {
 
 .conflict-badge {
   font-size: 0.7rem;
-  background: rgba(245, 158, 11, 0.15);
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
   color: var(--warning);
   padding: 0.15rem 0.4rem;
   border-radius: var(--radius-pill);
@@ -1124,7 +1125,7 @@ input, textarea {
 
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   padding: 0.625rem 1.25rem;
   border-radius: var(--radius-pill);
   font-size: 0.875rem;
@@ -1138,9 +1139,9 @@ input, textarea {
 }
 
 .btn-danger {
-  background: rgba(244, 63, 94, 0.15);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
   color: var(--danger);
-  border: 1px solid rgba(244, 63, 94, 0.3);
+  border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
   padding: 0.5rem 1rem;
   border-radius: var(--radius-pill);
   font-size: 0.8rem;
@@ -1149,7 +1150,7 @@ input, textarea {
 }
 
 .btn-danger:hover {
-  background: rgba(244, 63, 94, 0.25);
+  background: color-mix(in srgb, var(--danger) 26%, transparent);
 }
 
 .admin-table {
@@ -1222,16 +1223,16 @@ input, textarea {
   flex-wrap: wrap;
   padding: 0.625rem 1rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.85rem;
   font-weight: 600;
   box-shadow: var(--shadow);
 }
 
 .sw-update-banner button {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: var(--on-accent);
+  border: 1.5px solid currentColor;
   border-radius: var(--radius-pill);
   padding: 0.3rem 0.875rem;
   font-size: 0.8rem;
@@ -1239,7 +1240,7 @@ input, textarea {
 }
 
 .sw-update-banner button:active {
-  background: rgba(255, 255, 255, 0.35);
+  background: color-mix(in srgb, var(--on-accent) 18%, transparent);
 }
 
 /* ── Page Title ── */
@@ -1289,8 +1290,8 @@ input, textarea {
 /* ── Offline Banner ── */
 
 .offline-banner {
-  background: rgba(245, 158, 11, 0.1);
-  border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+  background: color-mix(in srgb, var(--warning) 11%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--warning) 32%, transparent);
   color: var(--warning);
   text-align: center;
   padding: 0.375rem;
@@ -1472,7 +1473,7 @@ input, textarea {
 
 .crew-member-card.self {
   border-color: var(--accent);
-  background: rgba(124, 58, 237, 0.05);
+  background: color-mix(in srgb, var(--accent-light) 6%, transparent);
 }
 
 .crew-member-card.clickable {
@@ -1487,7 +1488,7 @@ input, textarea {
 
 .crew-member-card.filtered {
   border-color: var(--accent);
-  background: rgba(124, 58, 237, 0.08);
+  background: color-mix(in srgb, var(--accent-light) 9%, transparent);
 }
 
 .crew-member-avatar.initials {
@@ -1611,8 +1612,8 @@ input, textarea {
   width: 100%;
   padding: 0.875rem;
   border-radius: var(--radius-pill);
-  background: rgba(244, 63, 94, 0.1);
-  border: 1px solid rgba(244, 63, 94, 0.25);
+  background: color-mix(in srgb, var(--danger) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 26%, transparent);
   color: var(--danger);
   font-size: 1rem;
   font-weight: 600;
@@ -1620,7 +1621,7 @@ input, textarea {
 }
 
 .btn-logout-modal:hover {
-  background: rgba(244, 63, 94, 0.2);
+  background: color-mix(in srgb, var(--danger) 21%, transparent);
 }
 
 /* ── Responsive ── */
@@ -1908,7 +1909,7 @@ input, textarea {
 
 .festival-list-item.active {
   border-color: var(--accent);
-  background: rgba(124, 58, 237, 0.05);
+  background: color-mix(in srgb, var(--accent-light) 6%, transparent);
 }
 
 .festival-list-name {
@@ -1950,7 +1951,7 @@ input, textarea {
 /* ── Stage Badge Fallback (unbekannte Stages) ── */
 
 .stage-badge {
-  background: rgba(124, 58, 237, 0.1);
+  background: color-mix(in srgb, var(--accent-light) 11%, transparent);
   color: var(--accent-light);
 }
 
@@ -2316,3 +2317,378 @@ details[open] > .faq-question::after {
 .dj-track { display: flex; align-items: center; gap: var(--space-sm); }
 .dj-track .dj-link { flex-direction: column; align-items: flex-start; gap: 0; overflow-wrap: anywhere; }
 .dj-play { flex-shrink: 0; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--accent-light); text-decoration: none; }
+
+/* ── Look "Nachtblau" (v0.34) ──
+   Schriften: Unbounded für Logo, Namen und Überschriften, Atkinson Hyperlegible für Text.
+   Stage-Balken links in der Karte, Bewertung als Punkte, Filterzeilen zum Wischen. */
+
+.login-logo,
+.nav-logo,
+.page-title,
+.artist-name,
+.panel-artist-name,
+.section-title {
+  font-family: var(--font-display);
+}
+
+.login-logo,
+.nav-logo {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.nav-logo span {
+  color: var(--brand-d);
+}
+
+.login-logo span {
+  color: var(--brand-d-page);
+}
+
+/* Navigation: eigene Farben, im Tagesmodus dunkelblaue Leiste */
+.nav {
+  color: var(--nav-text);
+  border-bottom-color: color-mix(in srgb, var(--nav-text) 12%, transparent);
+}
+
+.nav-logo,
+.nav-menu-toggle {
+  color: var(--nav-text);
+}
+
+.nav-link {
+  color: var(--nav-muted);
+}
+
+.nav-link:hover {
+  color: var(--nav-text);
+  background: var(--nav-hover);
+}
+
+.nav-link.active {
+  color: var(--nav-accent);
+  background: color-mix(in srgb, var(--nav-accent) 14%, transparent);
+}
+
+.lang-toggle-btn,
+.lang-toggle-sep,
+#app-version {
+  color: var(--nav-muted) !important;
+}
+
+.lang-toggle-btn.active {
+  color: var(--nav-accent) !important;
+  background: var(--nav-hover);
+}
+
+@media (max-width: 680px) {
+  .nav.menu-open .nav-links {
+    background: var(--nav-bg);
+  }
+}
+
+/* Hell/Dunkel-Schalter (js/theme.js) */
+.theme-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--nav-text) 25%, transparent);
+  color: var(--nav-text);
+  font-size: 0.95rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 0.25rem;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.theme-toggle:hover {
+  border-color: var(--nav-accent);
+  color: var(--nav-accent);
+}
+
+/* Fokus sichtbar für Tastatur */
+:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.nav :focus-visible {
+  outline-color: var(--nav-accent);
+}
+
+/* Suche und Filter */
+.search-input {
+  background: var(--bg-field);
+  border: 1.5px solid var(--border-light);
+  border-radius: 14px;
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+}
+
+.search-input:focus {
+  border-color: var(--accent-light);
+}
+
+/* Filterzeilen: eine Zeile, seitlich wischbar statt umbrechen */
+.filter-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -1rem;
+  padding: 0 1rem 2px;
+  scroll-padding: 0 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+  background: transparent;
+  border: 1.5px solid var(--border-light);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.9rem;
+}
+
+.pill.active {
+  border-color: transparent;
+  font-weight: 700;
+}
+
+/* Stage-Filter mit Farbpunkt der Stage */
+#stage-pills .pill:not([data-stage="all"])::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 0.95em;
+  border-radius: 2px;
+  margin-right: 0.5rem;
+  vertical-align: -0.15em;
+  background: var(--stage, var(--text-muted));
+}
+
+#stage-pills .pill.active:not([data-stage="all"])::before {
+  background: var(--on-stage);
+}
+
+.pill.active[data-stage]:not([data-stage="all"]):not([data-stage="hive"]):not([data-stage="swamp"]):not([data-stage="seed"]) {
+  background: var(--text-muted);
+  color: var(--bg);
+}
+
+[data-stage="hive"]  { --stage: var(--hive); }
+[data-stage="swamp"] { --stage: var(--swamp); }
+[data-stage="seed"]  { --stage: var(--seed); }
+
+.sort-btn {
+  background: transparent;
+  border: 1.5px solid var(--border-light);
+}
+
+/* Artist-Karte: gerader Stage-Balken innen, mit Abstand zum Rand */
+.artist-card {
+  position: relative;
+  border: var(--card-border);
+  padding-left: 1.6rem;
+}
+
+.artist-card::before {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  top: 0.85rem;
+  bottom: 0.85rem;
+  width: 5px;
+  border-radius: 2px;
+  background: var(--stage, var(--border-light));
+}
+
+.artist-card:hover {
+  border: var(--card-border);
+}
+
+:root[data-theme="light"] .artist-card:hover {
+  border-color: var(--accent-light);
+}
+
+.artist-name {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.stage-badge {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+}
+
+.artist-card .stage-badge {
+  background: none;
+  padding: 0;
+}
+
+/* Bewertung als Punkte statt Sterne */
+.stars-mini {
+  gap: 4px;
+  padding-top: 0.3rem;
+}
+
+.stars-mini .star {
+  font-size: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--star-empty);
+}
+
+.stars-mini .star.filled {
+  background: var(--star);
+  box-shadow: var(--star-glow);
+}
+
+.favorite-icon {
+  color: var(--seed);
+}
+
+/* Panel und Buttons */
+.panel {
+  border-top: var(--card-border);
+}
+
+.btn-save,
+.btn-primary {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stars-mini .star.filled {
+    transition: box-shadow 0.3s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Festival oben in der Leiste: umrandete Plakette wie im Entwurf */
+.nav-festival {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--nav-accent);
+  background: transparent;
+  border: 1.5px solid var(--nav-accent);
+  padding: 0.3rem 0.65rem;
+  max-width: 46vw;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.nav-festival:hover {
+  color: var(--nav-text);
+  border-color: var(--nav-text);
+}
+
+/* DE | EN als ein Knopf: zeigt die aktuelle Sprache, Tippen wechselt zur anderen.
+   Sichtbar ist der Knopf der jeweils anderen Sprache, beschriftet mit der aktuellen. */
+.lang-toggle {
+  margin-right: 0.25rem;
+}
+
+.lang-toggle-sep,
+.lang-toggle-btn.active {
+  display: none;
+}
+
+.lang-toggle-btn:not(.active) {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--nav-text) 25%, transparent);
+  font-size: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nav-text) !important;
+}
+
+.lang-toggle-btn[data-lang="en"]:not(.active)::before { content: 'DE'; }
+.lang-toggle-btn[data-lang="de"]:not(.active)::before { content: 'EN'; }
+
+.lang-toggle-btn:not(.active)::before {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lang-toggle-btn:not(.active):hover {
+  border-color: var(--nav-accent);
+  color: var(--nav-accent) !important;
+}
+
+/* Schmale Handys: Versionsnummer nur im Profil, damit Festival und Knöpfe Platz haben */
+@media (max-width: 430px) {
+  #app-version {
+    display: none;
+  }
+  .nav {
+    gap: 0.375rem;
+    padding: 0 0.75rem;
+  }
+  .nav-logo {
+    margin-right: 0.25rem;
+  }
+}
+
+/* Festival-Name: Mitte wird gekürzt, Jahreszahl bleibt (js/nav-festival.js) */
+.nav-festival {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  max-width: none;
+  overflow: hidden;
+}
+
+.nav-festival .nf-head {
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-festival .nf-head.nf-long {
+  flex-shrink: 1;
+  min-width: 6ch;
+}
+
+.nav-festival .nf-year {
+  flex-shrink: 0;
+}
+
+/* Rechte Knöpfe nie zusammendrücken, Festival gibt als Erstes Platz ab */
+.nav-menu-toggle,
+.theme-toggle,
+.lang-toggle,
+.nav-avatar {
+  flex-shrink: 0;
+}
+
+/* iPhone als App installiert: Statusleiste liegt über der Seite (black-translucent).
+   Die Navigation reicht deshalb bis ganz nach oben, sonst bliebe im Tagesmodus oben ein weißer Streifen. */
+.nav {
+  height: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}

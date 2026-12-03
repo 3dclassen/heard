@@ -1,47 +1,76 @@
 /* ── HEARD — Design Tokens ── */
-/* Zentrales Design System. Alle CSS-Variablen hier pflegen. */
+/* Zentrales Design System. Alle CSS-Variablen hier pflegen.
+   Look "Nachtblau": Nachtmodus ist Standard, Tagesmodus ist dasselbe Design mit mehr Kontrast.
+   Umschalten: automatisch nach Handy-Einstellung oder per Schalter (js/theme.js setzt data-theme). */
+
+@import '../fonts/fonts.css';
 
 :root {
+  color-scheme: dark;
+
+  /* Schriften */
+  --font-body:    'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Unbounded', 'Atkinson Hyperlegible', system-ui, sans-serif;
+
   /* Farben — Hintergründe */
-  --bg:           #0a0a10;
-  --bg-card:      #14141f;
-  --bg-surface:   #1c1c2e;
-  --bg-overlay:   rgba(0, 0, 0, 0.7);
+  --bg:           #0d1738;
+  --bg-card:      #16224d;
+  --bg-surface:   #1d2b5c;
+  --bg-field:     #09112b;
+  --bg-overlay:   rgba(4, 8, 24, 0.75);
 
-  /* Farben — Akzent */
-  --accent:       #7c3aed;
-  --accent-light: #9b5df5;
-  --accent-glow:  rgba(124, 58, 237, 0.25);
+  /* Farben — Akzent (UV-Gelb) */
+  --accent:       #e8ff4a;
+  --accent-light: #e8ff4a;
+  --accent-glow:  rgba(232, 255, 74, 0.14);
+  --on-accent:    #0d1738;
 
-  /* Farben — Stages */
-  --hive:         #f59e0b;
-  --swamp:        #10b981;
-  --seed:         #f43f5e;
+  /* Farben — Stages (UV-Farben) und lesbare Textvariante */
+  --hive:         #e8ff4a;
+  --swamp:        #43e6ff;
+  --seed:         #ff5cc8;
+  --hive-text:    #e8ff4a;
+  --swamp-text:   #43e6ff;
+  --seed-text:    #ff5cc8;
+  --on-stage:     #0d1738;
 
   /* Farben — Text */
-  --text:         #e8e8f4;
-  --text-muted:   #6b6b8a;
-  --text-dim:     #3d3d56;
+  --text:         #e8ecfa;
+  --text-muted:   #8e9acb;
+  --text-dim:     #5e6ba3;
 
   /* Farben — Borders */
-  --border:       #23233a;
-  --border-light: #2e2e48;
+  --border:       #24326a;
+  --border-light: #34447e;
+  --card-border:  1px solid transparent;
+
+  /* Navigation */
+  --nav-bg:       rgba(13, 23, 56, 0.92);
+  --nav-text:     #e8ecfa;
+  --nav-muted:    #8e9acb;
+  --nav-accent:   #e8ff4a;
+  --nav-hover:    #1d2b5c;
+
+  /* Das lila D im Logo (HEARD-Markenzeichen) */
+  --brand-d:      #a66bff;
+  --brand-d-page: #a66bff;
 
   /* Farben — Status */
-  --star:         #fbbf24;
-  --star-empty:   #2e2e48;
-  --success:      #10b981;
-  --danger:       #f43f5e;
-  --warning:      #f59e0b;
+  --star:         #e8ff4a;
+  --star-empty:   #2c3b70;
+  --star-glow:    0 0 7px rgba(232, 255, 74, 0.8);
+  --success:      #4ade80;
+  --danger:       #ff5c7a;
+  --warning:      #ffb347;
 
   /* Radien */
-  --radius:       12px;
-  --radius-sm:    8px;
+  --radius:       16px;
+  --radius-sm:    10px;
   --radius-pill:  999px;
 
   /* Schatten */
-  --shadow:       0 4px 24px rgba(0, 0, 0, 0.5);
-  --shadow-glow:  0 0 20px var(--accent-glow);
+  --shadow:       0 4px 24px rgba(0, 0, 0, 0.45);
+  --shadow-glow:  0 0 18px var(--accent-glow);
 
   /* Animationen */
   --transition:   0.18s ease;
@@ -51,7 +80,7 @@
 
   /* Tiles */
   --tile-height:        120px;
-  --tile-border-radius: 12px;
+  --tile-border-radius: 16px;
 
   /* Abstände */
   --space-xs: 4px;
@@ -64,4 +93,87 @@
   --font-size-md: 14px;
   --font-size-lg: 16px;
   --font-size-xl: 20px;
+}
+
+/* ── Tagesmodus: gleiches Design, mehr Kontrast für Sonnenlicht ── */
+/* Zweimal derselbe Block: einmal per Schalter, einmal automatisch (Handy hell, kein Schalter gesetzt). */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:           #ffffff;
+  --bg-card:      #ffffff;
+  --bg-surface:   #eef1fb;
+  --bg-field:     #eef1fb;
+  --bg-overlay:   rgba(13, 23, 56, 0.55);
+  --accent:       #0d1738;
+  --accent-light: #1d3fd6;
+  --accent-glow:  rgba(29, 63, 214, 0.12);
+  --on-accent:    #e8ff4a;
+  --hive:         #e0a100;
+  --swamp:        #0aa0d4;
+  --seed:         #e6359b;
+  --hive-text:    #7a5000;
+  --swamp-text:   #006283;
+  --seed-text:    #a80f6c;
+  --on-stage:     #0d1738;
+  --text:         #0d1738;
+  --text-muted:   #3d4b7a;
+  --text-dim:     #6b77a3;
+  --border:       #c3cbe6;
+  --border-light: #0d1738;
+  --card-border:  2px solid #0d1738;
+  --nav-bg:       #0d1738;
+  --nav-text:     #ffffff;
+  --nav-muted:    #b9c3ea;
+  --nav-accent:   #e8ff4a;
+  --nav-hover:    #1d2b5c;
+  --brand-d-page: #7c3aed;
+  --star:         #0d1738;
+  --star-empty:   #d3d9ee;
+  --star-glow:    none;
+  --success:      #12804a;
+  --danger:       #c8102e;
+  --warning:      #a35a00;
+  --shadow:       0 4px 20px rgba(13, 23, 56, 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg:           #ffffff;
+    --bg-card:      #ffffff;
+    --bg-surface:   #eef1fb;
+    --bg-field:     #eef1fb;
+    --bg-overlay:   rgba(13, 23, 56, 0.55);
+    --accent:       #0d1738;
+    --accent-light: #1d3fd6;
+    --accent-glow:  rgba(29, 63, 214, 0.12);
+    --on-accent:    #e8ff4a;
+    --hive:         #e0a100;
+    --swamp:        #0aa0d4;
+    --seed:         #e6359b;
+    --hive-text:    #7a5000;
+    --swamp-text:   #006283;
+    --seed-text:    #a80f6c;
+    --on-stage:     #0d1738;
+    --text:         #0d1738;
+    --text-muted:   #3d4b7a;
+    --text-dim:     #6b77a3;
+    --border:       #c3cbe6;
+    --border-light: #0d1738;
+    --card-border:  2px solid #0d1738;
+    --nav-bg:       #0d1738;
+    --nav-text:     #ffffff;
+    --nav-muted:    #b9c3ea;
+    --nav-accent:   #e8ff4a;
+    --nav-hover:    #1d2b5c;
+    --brand-d-page: #7c3aed;
+    --star:         #0d1738;
+    --star-empty:   #d3d9ee;
+    --star-glow:    none;
+    --success:      #12804a;
+    --danger:       #c8102e;
+    --warning:      #a35a00;
+    --shadow:       0 4px 20px rgba(13, 23, 56, 0.18);
+  }
 }

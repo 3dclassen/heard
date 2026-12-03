@@ -2,6 +2,7 @@
 // Persönliche Statistik (gesehen/bewertet/Stunden/Vorher-Nachher) + Crew-Leaderboard.
 // Struktur bewusst 1:1 nach dem Vorbild von crew.js (Auth/Nav/Profil/Offline-Handling).
 
+import { renderNavFestival } from './nav-festival.js';
 import {
   auth, onAuthChange, logout,
   onArtistsChange, onRatingsChange, onUsersChange,
@@ -300,10 +301,7 @@ function renderStarsMini(rating) {
 function updateNavFestival() {
   const btn = $('nav-festival');
   if (!btn) return;
-  const f = state.festivals.find(f => f.id === state.activeFestivalId);
-  if (!f) { btn.style.display = 'none'; return; }
-  btn.textContent = f.name;
-  btn.style.display = '';
+  renderNavFestival(btn, state.festivals.find(f => f.id === state.activeFestivalId));
 }
 
 function openFestivalPanel() {
