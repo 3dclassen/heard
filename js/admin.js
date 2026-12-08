@@ -71,6 +71,7 @@ function setupNav() {
 function startListeners() {
   const u1 = onArtistsChange(FESTIVAL_ID, (artists) => {
     state.artists = artists;
+    state.artistsLoaded = true;
     renderArtistTable();
   });
   const u2 = onFestivalsChange((festivals) => {
@@ -166,16 +167,30 @@ function setupForms() {
       showToast(t("admin.json_empty"), "error");
       return;
     }
+    if (!state.artistsLoaded) {
+      showToast(t("admin.loading"), "error");
+      return;
+    }
     try {
       const artists = JSON.parse(raw);
       if (!Array.isArray(artists)) throw new Error(t("admin.not_array"));
-      const withFestival = artists.map((a) => ({
-        ...a,
-        festival_id: FESTIVAL_ID,
-      }));
-      await importArtists(withFestival);
+      // Duplikate überspringen: gleicher Name (normalisiert) schon im Festival
+      // oder mehrfach im eingefügten JSON. Vorhandene Artists bleiben unverändert.
+      const norm = (s) => String(s || "").toLowerCase().normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\u0370-\u03ff]+/g, " ").trim();
+      const known = new Set(state.artists.map((a) => norm(a.name)));
+      const fresh = [];
+      artists.forEach((a) => {
+        const key = norm(a?.name);
+        if (!key || known.has(key)) return;
+        known.add(key);
+        fresh.push({ ...a, festival_id: FESTIVAL_ID });
+      });
+      const skipped = artists.length - fresh.length;
+      if (fresh.length) await importArtists(fresh);
       $("json-import-input").value = "";
-      showToast(`${artists.length} ${t("admin.artists_imported")}`);
+      showToast(`${fresh.length} ${t("admin.artists_imported")}` +
+        (skipped ? `, ${skipped} ${t("admin.artists_skipped")}` : ""));
     } catch (err) {
       showToast(t("admin.error") + err.message, "error");
     }

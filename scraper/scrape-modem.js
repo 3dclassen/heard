@@ -7,7 +7,8 @@
 // immer erhalten. Neue Artists werden ergänzt, fehlende SoundCloud-Links nachgetragen.
 //
 // Jahres-Schutz: Eine Stage-Seite wird nur importiert, wenn im Text "Festival <JAHR> |"
-// steht (z.B. "Mo:Dem Festival 2027 | 2 – 8 August"). Solange MODEM eine Stage noch nicht
+// steht (z.B. "Mo:Dem Festival 2027 | 2 – 8 August") oder das Jahres-Logo eingebunden ist
+// (z.B. ".../Modem27_logo.svg", so bei der HIVE Seite 2027). Solange MODEM eine Stage noch nicht
 // aktualisiert hat, zeigt die Seite das alte Line-up — das würde sonst fälschlich als
 // neues Jahr importiert.
 //
@@ -61,7 +62,8 @@ async function scrapeStage(stage) {
   });
 
   // Jahres-Schutz
-  if (!new RegExp(`Festival\\s+${YEAR}\\s*\\|`).test(html)) {
+  const yy = String(YEAR).slice(-2);
+  if (!new RegExp(`Festival\\s+${YEAR}\\s*\\||Modem${yy}_logo`, 'i').test(html)) {
     console.warn(`[scraper] ${stage.id}: Seite zeigt noch NICHT das ${YEAR}-Line-up — übersprungen.`);
     return { artists: [], skipped: true };
   }
@@ -74,9 +76,11 @@ async function scrapeStage(stage) {
   // Buttons ohne SoundCloud-Link (z.B. Tickets) werden nur übernommen, wenn sie gar keinen
   // Link haben — dann ist es ein Artist ohne SoundCloud.
   $('a.elementor-button').each((_, el) => {
-    const name = $(el).find('.elementor-button-text').text().replace(/\s+/g, ' ').trim();
+    const name = $(el).find('.elementor-button-text').text()
+      .replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
     const href = ($(el).attr('href') || '').trim();
     if (!name) return;
+    if (/\bTBA\b|surprise act/i.test(name)) return; // Platzhalter, kein Artist
 
     const isSoundcloud = /soundcloud\.com\/[^/\s]+/i.test(href);
     if (href && href !== '#' && !isSoundcloud) return; // Ticket-/Shop-Buttons etc.
@@ -93,6 +97,16 @@ async function scrapeStage(stage) {
       festival_id:    FESTIVAL_ID
     });
   });
+
+  // Ein SoundCloud-Link, der bei mehreren Namen steht, ist ein Fehler auf der Seite
+  // (2027: ΞXYZΞD zeigt auf TROMO). Dann bleibt er nur beim passenden Namen.
+  const byUrl = new Map();
+  artists.forEach(a => a.soundcloud_url && byUrl.set(a.soundcloud_url, [...(byUrl.get(a.soundcloud_url) || []), a]));
+  for (const [url, list] of byUrl) {
+    if (list.length < 2) continue;
+    const slug = norm(url.split('/').pop());
+    list.forEach(a => { if (norm(a.name).replace(/ /g, '') !== slug.replace(/ /g, '')) a.soundcloud_url = null; });
+  }
 
   console.log(`[scraper] ${stage.id}: ${artists.length} Artists gefunden (${artists.filter(a => !a.soundcloud_url).length} ohne SoundCloud)`);
   return { artists, skipped: false };
@@ -145,13 +159,16 @@ async function main() {
   // Bestand lesen (nur lesend) und vergleichen
   const { admin, db } = initFirestore();
   const existingSnap = await db.collection('artists').where('festival_id', '==', FESTIVAL_ID).get();
-  const existing = new Map(existingSnap.docs.map(d => [`${d.data().stage}|${norm(d.data().name)}`, d]));
+  // Duplikat = gleicher Name im Festival, egal auf welcher Stage
+  const existing = new Map(existingSnap.docs.map(d => [norm(d.data().name), d]));
 
   const toCreate = [];
+  const newKeys  = new Set();
   const toPatch  = [];   // vorhandene Artists, denen nur der SoundCloud-Link fehlt
   for (const a of scraped) {
-    const doc = existing.get(`${a.stage}|${norm(a.name)}`);
-    if (!doc) toCreate.push(a);
+    const key = norm(a.name);
+    const doc = existing.get(key);
+    if (!doc) { if (!newKeys.has(key)) { newKeys.add(key); toCreate.push(a); } }
     else if (a.soundcloud_url && !doc.data().soundcloud_url) toPatch.push({ id: doc.id, url: a.soundcloud_url, name: a.name });
   }
 
