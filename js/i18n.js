@@ -92,8 +92,8 @@ const TRANSLATIONS = {
     'panel.saved':           'Gespeichert ✓',
     'panel.crew':            'Crew',
     'panel.no_crew_ratings': 'Noch keine Crew-Bewertungen',
-    'panel.no_soundcloud':   'Kein SoundCloud-Link vorhanden',
-    'panel.soundcloud':      'Auf SoundCloud anhören',
+    'panel.no_soundcloud':   'Kein SoundCloud-Link',
+    'panel.soundcloud':      'SoundCloud',
 
     // Toasts / Meldungen
     'toast.login_error':    'Login fehlgeschlagen',
@@ -379,8 +379,8 @@ const TRANSLATIONS = {
     'panel.saved':           'Saved ✓',
     'panel.crew':            'Crew',
     'panel.no_crew_ratings': 'No crew ratings yet',
-    'panel.no_soundcloud':   'No SoundCloud link available',
-    'panel.soundcloud':      'Listen on SoundCloud',
+    'panel.no_soundcloud':   'No SoundCloud link',
+    'panel.soundcloud':      'SoundCloud',
 
     // Toasts / Messages
     'toast.login_error':    'Login failed',

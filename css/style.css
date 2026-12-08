@@ -616,10 +616,10 @@ input, textarea {
   font-weight: 700;
   line-height: 1.2;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-/* Name links, SoundCloud-Button rechts: spart eine ganze Zeile im Panel */
+/* Name allein oben, darunter Stage/Tag links und SoundCloud-Button rechts */
 .panel-head-row {
   display: flex;
   align-items: center;
@@ -633,8 +633,10 @@ input, textarea {
 
 .panel-artist-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 /* ── SoundCloud Button ── */
@@ -701,6 +703,7 @@ input, textarea {
 .rating-section.rating-inline > label,
 .rating-section .rating-inline > label {
   margin-bottom: 0;
+  white-space: nowrap;
 }
 
 .stars-input .star-btn {
