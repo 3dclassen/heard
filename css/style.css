@@ -619,7 +619,7 @@ input, textarea {
   overflow-wrap: anywhere;
 }
 
-/* Name links, SoundCloud-Button rechts: spart eine ganze Zeile im Panel */
+/* Name allein oben, darunter Stage/Tag links und SoundCloud-Button rechts */
 .panel-head-row {
   display: flex;
   align-items: center;
@@ -633,8 +633,10 @@ input, textarea {
 
 .panel-artist-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 /* ── SoundCloud Button ── */

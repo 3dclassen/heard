@@ -1092,13 +1092,13 @@ function renderPanel(artist) {
 
   document.getElementById('panel-content').innerHTML = `
     <div class="panel-header">
+      <div class="panel-artist-name">${escHtml(artist.name)}</div>
       <div class="panel-head-row">
-        <div class="panel-artist-name">${escHtml(artist.name)}</div>
+        <div class="panel-artist-meta">
+          <span class="stage-badge ${artist.stage}">${stageDisplayName(artist.stage)}</span>
+          ${artist.day ? `<span style="color:var(--text-muted);font-size:0.8rem">${artist.day}</span>` : ''}
+        </div>
         ${scBtn}
-      </div>
-      <div class="panel-artist-meta">
-        <span class="stage-badge ${artist.stage}">${stageDisplayName(artist.stage)}</span>
-        ${artist.day ? `<span style="color:var(--text-muted);font-size:0.8rem">${artist.day}</span>` : ''}
       </div>
     </div>
 
