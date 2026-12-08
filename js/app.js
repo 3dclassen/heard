@@ -1022,6 +1022,9 @@ function openPanel(artistId) {
   if (!artist) return;
   state.openArtist = artist;
   renderPanel(artist);
+  // Panel-Element wird wiederverwendet: ohne Reset bleibt die Scrollposition des
+  // vorherigen Artists stehen und Name + SoundCloud-Link sind oben abgeschnitten.
+  panel.scrollTop = 0;
   panelBackdrop.classList.add('open');
   panel.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -1089,17 +1092,19 @@ function renderPanel(artist) {
 
   document.getElementById('panel-content').innerHTML = `
     <div class="panel-header">
-      <div class="panel-artist-name">${escHtml(artist.name)}</div>
+      <div class="panel-head-row">
+        <div class="panel-artist-name">${escHtml(artist.name)}</div>
+        ${scBtn}
+      </div>
       <div class="panel-artist-meta">
         <span class="stage-badge ${artist.stage}">${stageDisplayName(artist.stage)}</span>
         ${artist.day ? `<span style="color:var(--text-muted);font-size:0.8rem">${artist.day}</span>` : ''}
       </div>
     </div>
 
-    <div>${scBtn}</div>
     ${playlistSectionHtml(artist.id)}
 
-    <div class="rating-section">
+    <div class="rating-section rating-inline">
       <label>${t('panel.my_rating')}</label>
       <div class="stars-input" id="stars-input">
         ${[1,2,3,4,5].map(i =>
@@ -1108,6 +1113,7 @@ function renderPanel(artist) {
       </div>
     </div>
 
+    <div class="toggle-grid">
     <div class="toggle-section">
       <div class="toggle-context-label">${t('panel.before_festival')}</div>
       <div class="toggle-row">
@@ -1136,28 +1142,31 @@ function renderPanel(artist) {
         <span class="toggle-label">${t('panel.seen')}</span>
       </div>
     </div>
+    </div>
 
     <div class="rating-section after-festival" id="after-festival-section" style="display:${currentSeen ? '' : 'none'}">
       <div class="toggle-context-label festival">${t('panel.after_festival')}</div>
-      <label>${t('panel.post_rating')}</label>
-      <div class="stars-input" id="post-stars-input">
-        ${[1,2,3,4,5].map(i =>
-          `<button class="star-btn ${i <= currentPostRating ? 'filled' : ''}" data-star="${i}" aria-label="${i} star${i>1?'s':''}">★</button>`
-        ).join('')}
+      <div class="rating-inline">
+        <label>${t('panel.post_rating')}</label>
+        <div class="stars-input" id="post-stars-input">
+          ${[1,2,3,4,5].map(i =>
+            `<button class="star-btn ${i <= currentPostRating ? 'filled' : ''}" data-star="${i}" aria-label="${i} star${i>1?'s':''}">★</button>`
+          ).join('')}
+        </div>
       </div>
       <label>${t('panel.post_comment')}</label>
-      <textarea class="comment-textarea" id="post-comment-input" placeholder="${escHtml(commentPlaceholder)}">${escHtml(currentPostComment)}</textarea>
+      <textarea class="comment-textarea" id="post-comment-input" rows="2" placeholder="${escHtml(commentPlaceholder)}">${escHtml(currentPostComment)}</textarea>
     </div>
 
     <div class="comment-section">
       <label>${t('panel.comment')}</label>
-      <textarea class="comment-textarea" id="comment-input" placeholder="${escHtml(commentPlaceholder)}">${escHtml(currentComment)}</textarea>
+      <textarea class="comment-textarea" id="comment-input" rows="2" placeholder="${escHtml(commentPlaceholder)}">${escHtml(currentComment)}</textarea>
     </div>
 
     <button class="btn-save" id="btn-save">${t('panel.save')}</button>
 
     <div>
-      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:0.75rem">${t('panel.crew')}</div>
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:0.5rem">${t('panel.crew')}</div>
       <div class="crew-ratings">${crewHtml}</div>
     </div>
   `;
