@@ -148,7 +148,12 @@
   <!-- ── Detail Panel ── -->
   <div class="panel-backdrop" id="panel-backdrop"></div>
   <div class="panel" id="panel" role="dialog" aria-modal="true">
-    <div class="panel-handle"></div>
+    <div class="panel-topbar">
+      <div class="panel-handle"></div>
+      <button class="panel-close" id="panel-close" type="button" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
     <div class="panel-content" id="panel-content"></div>
   </div>
 

@@ -94,6 +94,7 @@ const TRANSLATIONS = {
     'panel.no_crew_ratings': 'Noch keine Crew-Bewertungen',
     'panel.no_soundcloud':   'Kein SoundCloud-Link',
     'panel.soundcloud':      'SoundCloud',
+    'panel.close':           'Schließen',
 
     // Toasts / Meldungen
     'toast.login_error':    'Login fehlgeschlagen',
@@ -381,6 +382,7 @@ const TRANSLATIONS = {
     'panel.no_crew_ratings': 'No crew ratings yet',
     'panel.no_soundcloud':   'No SoundCloud link',
     'panel.soundcloud':      'SoundCloud',
+    'panel.close':           'Close',
 
     // Toasts / Messages
     'toast.login_error':    'Login failed',
