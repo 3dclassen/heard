@@ -616,7 +616,7 @@ input, textarea {
   font-weight: 700;
   line-height: 1.2;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Name allein oben, darunter Stage/Tag links und SoundCloud-Button rechts */
@@ -703,6 +703,7 @@ input, textarea {
 .rating-section.rating-inline > label,
 .rating-section .rating-inline > label {
   margin-bottom: 0;
+  white-space: nowrap;
 }
 
 .stars-input .star-btn {
