@@ -265,6 +265,9 @@ const TRANSLATIONS = {
     'help.section_festival':'Festival & Admin',
     'help.section_crew':    'Crew',
     'help.section_features':'Nutzung & Features',
+    'tour.start':           'Tour starten',
+    'tour.profile_label':   'Kurze Tour durch die App',
+    'tour.help_hint':       'Neu hier? Die Tour zeigt Dir in einer Minute die wichtigsten Funktionen.',
 
     // Lade-Zustände
     'loading.artists': 'Lade Artists...',
@@ -553,6 +556,9 @@ const TRANSLATIONS = {
     'help.section_festival':'Festival & Admin',
     'help.section_crew':    'Crew',
     'help.section_features':'Features & Usage',
+    'tour.start':           'Start tour',
+    'tour.profile_label':   'Quick tour of the app',
+    'tour.help_hint':       'New here? The tour shows you the main features in one minute.',
 
     // Loading states
     'loading.artists': 'Loading artists...',

@@ -11,7 +11,7 @@ const FAQ_EN = {
   'faq-q3':  'How do I edit an existing festival (name, location, artists)?',
   'faq-a3':  '<p>This requires <strong>Admin</strong> access: the <strong>"Admin"</strong> link appears in the navigation for admins. There you can change the festival name and location, add, edit, or delete artists, and import JSON from the scraper.</p>',
   'faq-q4':  'How do I become an admin?',
-  'faq-a4':  '<p>Admin rights must be granted manually in the <strong>Firebase/Firestore Console</strong>. The field <code>role</code> in the document <code>users/{your-uid}</code> needs to be set to <code>"admin"</code>. This can only be done by someone who already has access to the Firebase project.</p>',
+  'faq-a4':  '<p>Just get in touch with Daniel: <a href="mailto:3dclassen@googlemail.com?subject=HEARD%20Admin">3dclassen@googlemail.com</a></p><p>Briefly mention which festival you would like to be admin for and which email address you use to sign in to HEARD. Daniel will then unlock your access.</p>',
   'faq-q5':  'How do I create a crew?',
   'faq-a5':  '<p>Go to <a href="./crew.html">Crew</a> → section <strong>"Create a new crew"</strong> → enter a crew name → click <strong>"Create Crew"</strong>.</p><p>You\'ll receive a permanent invite code you can share with friends.</p>',
   'faq-q6':  'How do I join an existing crew?',

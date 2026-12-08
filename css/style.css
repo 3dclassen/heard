@@ -2808,3 +2808,142 @@ details[open] > .faq-question::after {
   height: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
   padding-top: env(safe-area-inset-top, 0px);
 }
+
+/* ── Einführungstour (js/tour.js) ── */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+}
+
+.tour-spot {
+  position: fixed;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 9999px var(--bg-overlay);
+  outline: 2px solid var(--accent-light);
+  outline-offset: 0;
+  pointer-events: none;
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+.tour.tour-no-target {
+  background: var(--bg-overlay);
+}
+
+.tour.tour-no-target .tour-spot {
+  display: none;
+}
+
+.tour-card {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  max-width: 440px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tour-card.tour-card-top {
+  bottom: auto;
+  top: calc(var(--nav-height) + env(safe-area-inset-top, 0px) + 12px);
+}
+
+.tour.tour-no-target .tour-card {
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tour-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.tour-skip {
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  padding: 0.25rem 0;
+}
+
+.tour-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tour-body {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.tour-body ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.tour-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-light);
+  transition: background var(--transition), width var(--transition);
+}
+
+.tour-dots span.on {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--accent-light);
+}
+
+.tour-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tour-back {
+  background: none;
+  color: var(--accent-light);
+  font-size: 0.9rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.tour-actions .tour-next {
+  width: auto;
+  min-width: 8rem;
+  margin: 0;
+}
+
+/* Tour-Start in der Hilfe */
+.tour-start-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+  text-decoration: none;
+}

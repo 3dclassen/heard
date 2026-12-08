@@ -1,6 +1,7 @@
 // ── HEARD — Haupt-App (index.html) ──
 
 import { renderNavFestival } from './nav-festival.js';
+import { startTour, isTourDone } from './tour.js';
 import {
   auth, db,
   loginWithGoogle, loginWithMicrosoft, logout, onAuthChange,
@@ -214,7 +215,15 @@ onAuthChange(async user => {
       // Passphrase-Setup nach kurzem Delay vorschlagen — aber nur wenn wirklich noch
       // keine eingerichtet ist UND der User den Vorschlag nicht schon mal weggeklickt hat
       // (sonst würde bei jedem Login erneut eine neue Vorschlags-Passphrase auftauchen).
-      if (isOnline() && !hasOfflineHash() && !hasDismissedPassphrasePrompt()) {
+      const wantPassphrase = isOnline() && !hasOfflineHash() && !hasDismissedPassphrasePrompt();
+
+      // Einführungstour: beim ersten Start automatisch, sonst per ?tour=1 (Link aus der Hilfe).
+      // Läuft vor dem Passphrase-Vorschlag, damit nicht zwei Overlays gleichzeitig aufgehen.
+      if (consumeTourParam() || !isTourDone()) {
+        setTimeout(() => startTour({
+          onDone: () => { if (wantPassphrase) setTimeout(() => showPassphraseSetup(), 400); },
+        }), 900);
+      } else if (wantPassphrase) {
         setTimeout(() => showPassphraseSetup(), 1500);
       }
     } else {
@@ -242,6 +251,15 @@ onAuthChange(async user => {
     }
   }
 });
+
+// ?tour=1 aus der URL lesen und entfernen (sonst startet die Tour bei jedem Reload neu)
+function consumeTourParam() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('tour') !== '1') return false;
+  url.searchParams.delete('tour');
+  history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  return true;
+}
 
 function showLogin() {
   loginScreen.style.display = 'flex';
@@ -1353,6 +1371,10 @@ function openProfileModal() {
       <span>${t('profile.app_version')} ${APP_VERSION}</span>
       <button id="btn-force-update" style="color:var(--accent-light);font-size:0.8rem;background:none;padding:0.25rem 0.5rem">${t('profile.force_update')}</button>
     </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--text-muted)">
+      <span>${t('tour.profile_label')}</span>
+      <button id="btn-start-tour" style="color:var(--accent-light);font-size:0.8rem;background:none;padding:0.25rem 0.5rem">${t('tour.start')}</button>
+    </div>
     <button class="btn-logout-modal" id="btn-logout-modal">${t('profile.logout')}</button>
   `;
 
@@ -1361,6 +1383,12 @@ function openProfileModal() {
   $('btn-change-passphrase')?.addEventListener('click', () => {
     closeProfileModal();
     setTimeout(() => showPassphraseSetup(), 200);
+  });
+
+  $('btn-start-tour')?.addEventListener('click', () => {
+    closeProfileModal();
+    window.scrollTo({ top: 0 });
+    setTimeout(() => startTour(), 250);
   });
 
   $('btn-force-update')?.addEventListener('click', () => {
