@@ -33,6 +33,7 @@ const STATIC_ASSETS = [
   './js/lineups.js',
   './js/theme.js',
   './js/nav-festival.js',
+  './js/tour.js',
   './fonts/fonts.css',
   './fonts/unbounded-var-latin.woff2',
   './fonts/unbounded-var-latin-ext.woff2',
