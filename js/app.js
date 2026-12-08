@@ -1025,6 +1025,11 @@ function openPanel(artistId) {
   // Panel-Element wird wiederverwendet: ohne Reset bleibt die Scrollposition des
   // vorherigen Artists stehen und Name + SoundCloud-Link sind oben abgeschnitten.
   panel.scrollTop = 0;
+  // Eigener History-Eintrag, damit Zurück-Taste/-Geste (Android) die Karte schließt
+  // statt die Seite zu verlassen.
+  if (!panel.classList.contains('open') && !history.state?.heardPanel) {
+    history.pushState({ ...(history.state || {}), heardPanel: true }, '');
+  }
   panelBackdrop.classList.add('open');
   panel.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -1042,17 +1047,28 @@ function openArtistFromDeepLink() {
   openPanel(artistId);
   const url = new URL(location.href);
   url.searchParams.delete('artist');
-  history.replaceState({}, '', url);
+  history.replaceState(history.state, '', url);
 }
 
-function closePanel() {
+function closePanel(fromHistory = false) {
+  const wasOpen = panel.classList.contains('open');
   panelBackdrop.classList.remove('open');
   panel.classList.remove('open');
   document.body.style.overflow = '';
   state.openArtist = null;
+  // Den beim Öffnen angelegten History-Eintrag wieder abbauen
+  if (wasOpen && fromHistory !== true && history.state?.heardPanel) history.back();
 }
 
-panelBackdrop?.addEventListener('click', closePanel);
+panelBackdrop?.addEventListener('click', () => closePanel());
+$('panel-close')?.setAttribute('aria-label', t('panel.close'));
+$('panel-close')?.addEventListener('click', () => closePanel());
+window.addEventListener('popstate', () => {
+  if (panel.classList.contains('open')) closePanel(true);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
+});
 
 function renderPanel(artist) {
   const myRating        = getMyRating(artist.id);
