@@ -38,15 +38,17 @@ function reloadWhenReady() {
 // der reguläre update()-Mechanismus. Das ist die einzige wirklich narrensichere Methode.
 // Wird von der Versions-Banner unten UND manuell aus dem Profil-Menü heraus aufgerufen
 // (js/app.js, js/timetable.js, js/crew.js — "App-Cache leeren").
+// Nur eigene Registrierungen und Caches: andere Apps auf 3dclassen.github.io teilen sich beides.
 export async function forceUpdate() {
   try {
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
+      const ownScope = new URL('./', window.location.href).href;
+      await Promise.all(regs.filter(r => r.scope.startsWith(ownScope)).map(r => r.unregister()));
     }
     if ('caches' in window) {
       const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.startsWith('heard-')).map(k => caches.delete(k)));
     }
   } finally {
     window.location.reload();

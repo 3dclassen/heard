@@ -62,11 +62,12 @@ self.addEventListener('install', event => {
   );
 });
 
-// Activate: alte Caches löschen, dann alle Clients über Update informieren
+// Activate: alte HEARD-Caches löschen (andere Apps auf 3dclassen.github.io teilen sich
+// denselben Cache-Speicher, deren Einträge bleiben stehen), dann alle Clients über Update informieren
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('heard-') && k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({ includeUncontrolled: true }))
       .then(clients => clients.forEach(c => c.postMessage({ type: 'SW_UPDATED', version: CACHE_NAME })))
